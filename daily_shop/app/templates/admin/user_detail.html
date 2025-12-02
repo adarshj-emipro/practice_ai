@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">User Details</h2>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i> Back
+        to Users</a>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body text-center p-5">
+                <div class="avatar bg-light rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                    style="width: 100px; height: 100px;">
+                    <i class="fas fa-user fa-3x text-secondary"></i>
+                </div>
+                <h4 class="fw-bold">{{ user.name }}</h4>
+                <p class="text-muted">{{ user.email }}</p>
+                <span class="badge bg-{{ 'info' if user.role == 'seller' else 'secondary' }} mb-3">{{ user.role|title
+                    }}</span>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-danger">Block User (Coming Soon)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">Profile Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Phone</div>
+                    <div class="col-sm-9">{{ user.phone or 'N/A' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Address</div>
+                    <div class="col-sm-9">{{ user.address or 'N/A' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Joined</div>
+                    <div class="col-sm-9">{{ user.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                </div>
+
+                {% if user.role == 'seller' %}
+                <hr>
+                <h5 class="fw-bold mb-3">Seller Details</h5>
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Shop Name</div>
+                    <div class="col-sm-9">{{ user.shop_name or 'N/A' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">GST Number</div>
+                    <div class="col-sm-9">{{ user.gst_number or 'N/A' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Status</div>
+                    <div class="col-sm-9">
+                        <span class="badge bg-{{ 'success' if user.is_approved else 'warning' }}">{{ 'Approved' if
+                            user.is_approved else 'Pending Approval' }}</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if user.role == 'customer' %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">Recent Orders</h5>
+            </div>
+            <div class="card-body">
+                {% if user.orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in user.orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>${{ order.total_amount }}</td>
+                                <td><span class="badge bg-secondary">{{ order.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No orders placed yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

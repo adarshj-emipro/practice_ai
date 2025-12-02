@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">My Orders</h2>
+    <a href="{{ url_for('seller.dashboard') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>
+        Back to Dashboard</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Items (Yours)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td class="fw-bold">#{{ order.id }}</td>
+                        <td>{{ order.user.name }}</td>
+                        <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <span
+                                class="badge bg-{{ 'success' if order.status == 'delivered' else 'warning' if order.status == 'shipped' else 'info' if order.status == 'packed' else 'secondary' }}">
+                                {{ order.status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            <ul class="list-unstyled mb-0">
+                                {% for item in order.items %}
+                                {% if item.product.seller_id == current_user.id %}
+                                <li>
+                                    <small>
+                                        {{ item.quantity }}x {{ item.product.name }}
+                                        {% if item.variant %} ({{ item.variant.name }}) {% endif %}
+                                    </small>
+                                </li>
+                                {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('seller.order_detail', order_id=order.id) }}"
+                                class="btn btn-sm btn-outline-primary">View Details</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No orders found yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

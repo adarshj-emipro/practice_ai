@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mt-5">
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <img src="{{ product.image_url or 'https://via.placeholder.com/600x600' }}" class="img-fluid rounded"
+                alt="{{ product.name }}">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('customer.index') }}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('customer.products') }}">Products</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            </ol>
+        </nav>
+
+        <h1 class="fw-bold mb-2">{{ product.name }}</h1>
+        <div class="mb-3">
+            <span class="badge bg-secondary">{{ product.category_rel.name if product.category_rel else 'Uncategorized'
+                }}</span>
+            <span class="badge bg-info text-dark">{{ product.brand_rel.name if product.brand_rel else 'Generic'
+                }}</span>
+        </div>
+
+        <h2 class="text-primary fw-bold mb-4">${{ product.price }}</h2>
+
+        <p class="lead text-muted mb-4">{{ product.description }}</p>
+
+        <div class="card bg-light border-0 p-4 mb-4">
+            <form action="{{ url_for('customer.add_to_cart', product_id=product.id) }}" method="POST">
+                <div class="row align-items-end">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <label for="quantity" class="form-label fw-bold">Quantity</label>
+                        <input type="number" class="form-control form-control-lg" id="quantity" name="quantity"
+                            value="1" min="1" max="{{ product.stock }}">
+                    </div>
+                    <div class="col-md-8">
+                        <div class="d-grid gap-2 d-md-block">
+                            <button type="submit" class="btn btn-primary btn-lg px-4"><i
+                                    class="fas fa-cart-plus me-2"></i> Add to Cart</button>
+                            <a href="{{ url_for('customer.add_to_wishlist', product_id=product.id) }}"
+                                class="btn btn-outline-danger btn-lg px-4"><i class="far fa-heart"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <p class="text-muted"><i class="fas fa-box me-2"></i> {{ product.stock }} items in stock</p>
+    </div>
+</div>
+{% endblock %}

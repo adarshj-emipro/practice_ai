@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if banners %}
+<div id="heroCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        {% for banner in banners %}
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ loop.index0 }}"
+            class="{{ 'active' if loop.first else '' }}" aria-current="true"
+            aria-label="Slide {{ loop.index }}"></button>
+        {% endfor %}
+    </div>
+    <div class="carousel-inner rounded shadow-sm">
+        {% for banner in banners %}
+        <div class="carousel-item {{ 'active' if loop.first else '' }}">
+            <a href="{{ banner.link_url or '#' }}">
+                <img src="{{ banner.image_url }}" class="d-block w-100" alt="{{ banner.title }}"
+                    style="height: 400px; object-fit: cover;">
+                {% if banner.title %}
+                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-3">
+                    <h3 class="fw-bold">{{ banner.title }}</h3>
+                </div>
+                {% endif %}
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+{% else %}
+<div class="hero-section mb-5">
+    <div class="container">
+        <h1 class="display-3">Welcome to Daily Shop</h1>
+        <p class="lead mb-4">Discover the best products at unbeatable prices.</p>
+        <a class="btn btn-light btn-lg px-5" href="{{ url_for('customer.products') }}">Start Shopping</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="container mb-5">
+    <h3 class="mb-4 font-weight-bold">Featured Products</h3>
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-md-3">
+            <div class="card h-100">
+                <div class="position-relative">
+                    <img src="{{ product.image_url or 'https://via.placeholder.com/300x300' }}" class="card-img-top"
+                        alt="{{ product.name }}">
+                    <span class="position-absolute top-0 end-0 badge bg-primary m-2">${{ product.price }}</span>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title text-truncate">{{ product.name }}</h5>
+                    <p class="text-muted small mb-2">{{ product.category_rel.name if product.category_rel else 'General'
+                        }}</p>
+                    <div class="mt-auto">
+                        <a href="{{ url_for('customer.product_detail', id=product.id) }}"
+                            class="btn btn-outline-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Order #{{ order.id }}</h2>
+    <a href="{{ url_for('seller.my_orders') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>
+        Back to Orders</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">Your Products in This Order</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items %}
+                            {% if item.product.seller_id == current_user.id %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ item.product.image_url or 'https://via.placeholder.com/50' }}"
+                                            class="rounded me-2" style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div>
+                                            <h6 class="mb-0">{{ item.product.name }}</h6>
+                                            {% if item.variant %}
+                                            <small class="text-muted">{{ item.variant.name }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ item.quantity }}</td>
+                                <td>${{ item.price }}</td>
+                                <td class="fw-bold">${{ item.price * item.quantity }}</td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">Order Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Order Date:</strong><br>{{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                <p><strong>Status:</strong><br>
+                    <span
+                        class="badge bg-{{ 'success' if order.status == 'delivered' else 'warning' if order.status == 'shipped' else 'info' if order.status == 'packed' else 'secondary' }}">
+                        {{ order.status|title }}
+                    </span>
+                </p>
+                <p><strong>Customer:</strong><br>{{ order.user.name }}</p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">Shipping Address</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ order.shipping_address }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

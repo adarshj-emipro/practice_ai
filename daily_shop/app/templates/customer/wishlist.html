@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold">My Wishlist</h2>
+{% if products %}
+<div class="row g-4">
+    {% for product in products %}
+    <div class="col-md-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="position-relative">
+                <img src="{{ product.image_url or 'https://via.placeholder.com/300x300' }}" class="card-img-top"
+                    alt="{{ product.name }}">
+                <span class="position-absolute top-0 end-0 badge bg-primary m-2">${{ product.price }}</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title text-truncate">{{ product.name }}</h5>
+                <p class="text-muted small mb-2">{{ product.category_rel.name if product.category_rel else 'General' }}
+                </p>
+                <div class="mt-auto d-grid gap-2">
+                    <a href="{{ url_for('customer.product_detail', id=product.id) }}" class="btn btn-primary">View
+                        Details</a>
+                    <a href="{{ url_for('customer.remove_from_wishlist', product_id=product.id) }}"
+                        class="btn btn-outline-danger">Remove</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="far fa-heart fa-4x text-muted mb-3"></i>
+    <h3>Your wishlist is empty</h3>
+    <p class="text-muted mb-4">Save items you love to your wishlist.</p>
+    <a href="{{ url_for('customer.products') }}" class="btn btn-primary btn-lg">Browse Products</a>
+</div>
+{% endif %}
+{% endblock %}

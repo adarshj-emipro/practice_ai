@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold">Checkout</h2>
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">Shipping Address</h4>
+
+                {% if saved_addresses %}
+                <div class="mb-4">
+                    <label for="saved_address_select" class="form-label fw-bold">Select Saved Address</label>
+                    <select class="form-select" id="saved_address_select">
+                        <option value="">-- Or enter new address below --</option>
+                        {% for addr in saved_addresses %}
+                        <option value="{{ addr.id }}" data-name="{{ addr.full_name }}" data-phone="{{ addr.phone }}"
+                            data-line1="{{ addr.address_line1 }}" data-line2="{{ addr.address_line2 or '' }}"
+                            data-city="{{ addr.city }}" data-state="{{ addr.state }}" data-pincode="{{ addr.pincode }}">
+                            {{ addr.full_name }} - {{ addr.address_line1 }}, {{ addr.city }} ({{ addr.pincode }})
+                            {% if addr.is_default %} ⭐ Default{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address_line1" class="form-label">Address Line 1 *</label>
+                        <input type="text" class="form-control" id="address_line1" name="address_line1"
+                            placeholder="House No., Building Name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address_line2" class="form-label">Address Line 2</label>
+                        <input type="text" class="form-control" id="address_line2" name="address_line2"
+                            placeholder="Road Name, Area, Colony">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="city" class="form-label">City *</label>
+                            <input type="text" class="form-control" id="city" name="city" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="state" class="form-label">State *</label>
+                            <input type="text" class="form-control" id="state" name="state" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="pincode" class="form-label">Pincode *</label>
+                            <input type="text" class="form-control" id="pincode" name="pincode" pattern="[0-9]{6}"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="save_address" name="save_address">
+                        <label class="form-check-label" for="save_address">
+                            Save this address for future orders
+                        </label>
+                    </div>
+
+                    <h4 class="card-title mb-4 mt-5">Payment Method</h4>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod" checked>
+                        <label class="form-check-label" for="cod">
+                            <i class="fas fa-money-bill-wave me-2"></i> Cash on Delivery (COD)
+                        </label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="payment_method" id="upi" value="upi">
+                        <label class="form-check-label" for="upi">
+                            <i class="fas fa-mobile-alt me-2"></i> UPI / Online Payment
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100 mt-4">Place Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">Order Summary</h4>
+                <ul class="list-group list-group-flush mb-3 bg-transparent">
+                    {% for item in cart.items %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                        <div>
+                            <h6 class="my-0">{{ item.product.name }}</h6>
+                            <small class="text-muted">Qty: {{ item.quantity }}</small>
+                        </div>
+                        <span class="text-muted">${{ item.product.price * item.quantity }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="h5">Total</span>
+                    <span class="h5 fw-bold">${{ total }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-fill address fields when saved address is selected
+    document.getElementById('saved_address_select')?.addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+
+        if (selectedOption.value) {
+            document.getElementById('full_name').value = selectedOption.dataset.name || '';
+            document.getElementById('phone').value = selectedOption.dataset.phone || '';
+            document.getElementById('address_line1').value = selectedOption.dataset.line1 || '';
+            document.getElementById('address_line2').value = selectedOption.dataset.line2 || '';
+            document.getElementById('city').value = selectedOption.dataset.city || '';
+            document.getElementById('state').value = selectedOption.dataset.state || '';
+            document.getElementById('pincode').value = selectedOption.dataset.pincode || '';
+        } else {
+            // Clear all fields if "new address" is selected
+            document.getElementById('full_name').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('address_line1').value = '';
+            document.getElementById('address_line2').value = '';
+            document.getElementById('city').value = '';
+            document.getElementById('state').value = '';
+            document.getElementById('pincode').value = '';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm text-center p-4">
+            <div class="card-body">
+                <i class="fas fa-mobile-alt fa-4x text-primary mb-3"></i>
+                <h3 class="fw-bold mb-3">Pay via UPI</h3>
+                <p class="text-muted mb-4">Complete your payment of <strong>${{ "%.2f"|format(order.total_amount)
+                        }}</strong> for Order #{{ order.id }}</p>
+
+                <div class="d-grid gap-3">
+                    <a href="{{ upi_link }}" class="btn btn-primary btn-lg" id="payBtn">
+                        <i class="fas fa-external-link-alt me-2"></i> Open UPI App
+                    </a>
+
+                    <div class="alert alert-info small text-start">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> Clicking the button above will attempt to open a UPI app on your device.
+                        After completing the payment, please click the "I have paid" button below.
+                    </div>
+
+                    <!-- Simulation of "Redirect Back" behavior -->
+                    <a href="{{ url_for('customer.payment_success', order_id=order.id) }}"
+                        class="btn btn-success btn-lg">
+                        <i class="fas fa-check-circle me-2"></i> I have paid
+                    </a>
+
+                    <a href="{{ url_for('customer.cancel_payment', order_id=order.id) }}"
+                        class="btn btn-outline-danger btn-lg">
+                        <i class="fas fa-times-circle me-2"></i> Don't want to pay
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Optional: Auto-redirect simulation or QR code generation could go here
+    // For now, we rely on the user clicking the link or the "I have paid" button
+</script>
+{% endblock %}

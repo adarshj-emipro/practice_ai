@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Product Management</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>
+        Back to Dashboard</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Product</th>
+                        <th>Seller</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products.items %}
+                    <tr>
+                        <td>{{ product.id }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ product.image_url or 'https://via.placeholder.com/40' }}"
+                                    class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                <span class="fw-bold">{{ product.name }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin.user_detail', user_id=product.seller_id) }}"
+                                class="text-decoration-none">
+                                {{ product.seller.name }}
+                            </a>
+                        </td>
+                        <td>{{ product.category_rel.name if product.category_rel else 'N/A' }}</td>
+                        <td>${{ product.price }}</td>
+                        <td>
+                            <span
+                                class="badge bg-{{ 'success' if product.stock > 10 else 'warning' if product.stock > 0 else 'danger' }}">
+                                {{ product.stock }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if product.is_active else 'secondary' }}">
+                                {{ 'Active' if product.is_active else 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('customer.product_detail', id=product.id) }}"
+                                class="btn btn-sm btn-outline-primary" target="_blank"><i
+                                    class="fas fa-external-link-alt"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if products.has_prev %}
+                <li class="page-item"><a class="page-link"
+                        href="{{ url_for('admin.products', page=products.prev_num) }}"><i
+                            class="fas fa-chevron-left"></i></a></li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-left"></i></span></li>
+                {% endif %}
+
+                {% for page_num in products.iter_pages() %}
+                {% if page_num %}
+                {% if page_num == products.page %}
+                <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                {% else %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('admin.products', page=page_num) }}">{{
+                        page_num }}</a></li>
+                {% endif %}
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+                {% endfor %}
+
+                {% if products.has_next %}
+                <li class="page-item"><a class="page-link"
+                        href="{{ url_for('admin.products', page=products.next_num) }}"><i
+                            class="fas fa-chevron-right"></i></a></li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-right"></i></span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endblock %}

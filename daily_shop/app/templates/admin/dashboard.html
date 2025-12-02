@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4 fw-bold">Admin Dashboard</h2>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Users</h6>
+                        <h2 class="mt-2 mb-0">{{ user_count }}</h2>
+                    </div>
+                    <i class="fas fa-users fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Orders</h6>
+                        <h2 class="mt-2 mb-0">{{ order_count }}</h2>
+                    </div>
+                    <i class="fas fa-shopping-bag fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Products</h6>
+                        <h2 class="mt-2 mb-0">{{ product_count }}</h2>
+                    </div>
+                    <i class="fas fa-box fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Revenue</h6>
+                        <h2 class="mt-2 mb-0">${{ "%.2f"|format(revenue) }}</h2>
+                    </div>
+                    <i class="fas fa-dollar-sign fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary text-start p-3">
+                        <i class="fas fa-users me-2"></i> Manage Users
+                    </a>
+                    <a href="{{ url_for('admin.products') }}" class="btn btn-outline-primary text-start p-3">
+                        <i class="fas fa-box me-2"></i> Manage Products
+                    </a>
+                    <a href="{{ url_for('admin.orders') }}" class="btn btn-outline-primary text-start p-3">
+                        <i class="fas fa-shopping-bag me-2"></i> Manage Orders
+                    </a>
+                    <a href="{{ url_for('admin.coupons') }}" class="btn btn-outline-secondary text-start p-3">
+                        <i class="fas fa-tags me-2"></i> Manage Coupons
+                    </a>
+                    <a href="{{ url_for('admin.banners') }}" class="btn btn-outline-secondary text-start p-3">
+                        <i class="fas fa-bullhorn me-2"></i> Manage Banners
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">System Status</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-success"><i class="fas fa-check-circle me-2"></i> Database Connected</p>
+                <p class="text-success"><i class="fas fa-check-circle me-2"></i> Payment Gateway (Mock) Active</p>
+                <p class="text-muted small">Daily Shop v1.0.0</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
